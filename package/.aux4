@@ -1,7 +1,7 @@
 {
   "scope": "community",
   "name": "slack",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Slack Web API client — send/read messages, DMs, channels, files, as a user or a bot",
   "license": "MIT",
   "tags": [
