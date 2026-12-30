@@ -1,0 +1,1760 @@
+{
+  "scope": "community",
+  "name": "slack",
+  "version": "1.0.0",
+  "description": "Slack Web API client — send/read messages, DMs, channels, files, as a user or a bot",
+  "license": "MIT",
+  "tags": [
+    "slack",
+    "chat",
+    "messaging",
+    "bot"
+  ],
+  "profiles": [
+    {
+      "name": "main",
+      "commands": [
+        {
+          "name": "slack",
+          "execute": [
+            "profile:slack"
+          ],
+          "help": {
+            "text": "Slack Web API commands"
+          }
+        }
+      ]
+    },
+    {
+      "name": "slack",
+      "commands": [
+        {
+          "name": "auth",
+          "execute": [
+            "profile:slack:auth"
+          ],
+          "help": {
+            "text": "Authentication commands"
+          }
+        },
+        {
+          "name": "bot",
+          "execute": [
+            "profile:slack:bot"
+          ],
+          "help": {
+            "text": "Manage Slack bots"
+          }
+        },
+        {
+          "name": "channel",
+          "execute": [
+            "profile:slack:channel"
+          ],
+          "help": {
+            "text": "Channel commands"
+          }
+        },
+        {
+          "name": "dm",
+          "execute": [
+            "profile:slack:dm"
+          ],
+          "help": {
+            "text": "Direct message commands"
+          }
+        },
+        {
+          "name": "user",
+          "execute": [
+            "profile:slack:user"
+          ],
+          "help": {
+            "text": "User commands"
+          }
+        },
+        {
+          "name": "usergroup",
+          "execute": [
+            "profile:slack:usergroup"
+          ],
+          "help": {
+            "text": "User group commands"
+          }
+        },
+        {
+          "name": "file",
+          "execute": [
+            "profile:slack:file"
+          ],
+          "help": {
+            "text": "File commands"
+          }
+        },
+        {
+          "name": "me",
+          "execute": [
+            "${packageDir}/aux4-slack me values(as, tokenFile, apiUrl)"
+          ],
+          "help": {
+            "text": "Show your Slack identity (auth.test plus users.info)",
+            "variables": [
+              {
+                "name": "as",
+                "text": "Require a matching login (user or bot)",
+                "default": "",
+                "options": [
+                  "user",
+                  "bot"
+                ]
+              },
+              {
+                "name": "tokenFile",
+                "text": "Where Slack tokens are stored",
+                "default": "${aux4HomeDir}/.oauth/slack.json",
+                "env": "AUX4_SLACK_TOKEN_FILE"
+              },
+              {
+                "name": "apiUrl",
+                "text": "Slack Web API base URL",
+                "default": "https://slack.com/api",
+                "env": "SLACK_API_URL",
+                "private": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "search",
+          "execute": [
+            "${packageDir}/aux4-slack search values(query, count, tokenFile, apiUrl) | aux4 curl form value(apiUrl)/search.messages | ${packageDir}/aux4-slack check search.messages"
+          ],
+          "help": {
+            "text": "Search messages (requires a user token — search:read is user-only)",
+            "variables": [
+              {
+                "name": "query",
+                "text": "Search query",
+                "arg": true
+              },
+              {
+                "name": "count",
+                "text": "Number of results to return",
+                "default": "20"
+              },
+              {
+                "name": "tokenFile",
+                "text": "Where Slack tokens are stored",
+                "default": "${aux4HomeDir}/.oauth/slack.json",
+                "env": "AUX4_SLACK_TOKEN_FILE"
+              },
+              {
+                "name": "apiUrl",
+                "text": "Slack Web API base URL",
+                "default": "https://slack.com/api",
+                "env": "SLACK_API_URL",
+                "private": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "slack:bot",
+      "commands": [
+        {
+          "name": "create",
+          "execute": [
+            "${packageDir}/aux4-slack create-bot values(workspace, name, appId, scopes, eventsUrl, events, icon, credentialsFile, form, wait)"
+          ],
+          "help": {
+            "text": "Prepare a Slack creation link or create a bot with SLACK_CONFIG_TOKEN",
+            "variables": [
+              {
+                "name": "workspace",
+                "text": "Verify the workspace ID for API operations (T…)",
+                "default": ""
+              },
+              {
+                "name": "name",
+                "text": "Bot display name",
+                "default": "aux4"
+              },
+              {
+                "name": "appId",
+                "text": "Resume installation of an existing app (A…)",
+                "default": ""
+              },
+              {
+                "name": "scopes",
+                "text": "Comma-separated bot scopes, replacing existing scopes",
+                "default": ""
+              },
+              {
+                "name": "eventsUrl",
+                "text": "HTTPS Slack Events API webhook URL",
+                "default": ""
+              },
+              {
+                "name": "events",
+                "text": "Comma-separated bot events, or none to remove",
+                "default": ""
+              },
+              {
+                "name": "icon",
+                "text": "Local image path or public HTTPS image URL",
+                "default": ""
+              },
+              {
+                "name": "credentialsFile",
+                "text": "Private app credentials file. Defaults to slack-apps/<appId>.json under CLOUD_STATE_DIR or ~/.oauth.",
+                "default": ""
+              },
+              {
+                "name": "form",
+                "text": "Open the editable browser form without creating an app",
+                "default": "false",
+                "options": [
+                  "true",
+                  "false"
+                ]
+              },
+              {
+                "name": "wait",
+                "text": "Wait for Slack approval. Locally, print a Slack link and receive the redirect on localhost. Use false with a hosted callback for separate approval.",
+                "default": "true",
+                "options": [
+                  "true",
+                  "false"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "update",
+          "execute": [
+            "${packageDir}/aux4-slack update-bot values(appId, workspace, name, scopes, eventsUrl, events, icon)"
+          ],
+          "help": {
+            "text": "Update the bot manifest or icon",
+            "variables": [
+              {
+                "name": "appId",
+                "text": "Slack app ID (A…)",
+                "arg": true
+              },
+              {
+                "name": "workspace",
+                "text": "Verify the workspace ID for API operations (T…)",
+                "default": ""
+              },
+              {
+                "name": "name",
+                "text": "New app and bot display name",
+                "default": ""
+              },
+              {
+                "name": "scopes",
+                "text": "Comma-separated bot scopes, replacing existing scopes",
+                "default": ""
+              },
+              {
+                "name": "eventsUrl",
+                "text": "HTTPS Slack Events API webhook URL",
+                "default": ""
+              },
+              {
+                "name": "events",
+                "text": "Comma-separated bot events, or none to remove",
+                "default": ""
+              },
+              {
+                "name": "icon",
+                "text": "Local image path or public HTTPS image URL",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "install",
+          "execute": [
+            "${packageDir}/aux4-slack install-bot values(appId, workspace, credentialsFile, wait)"
+          ],
+          "help": {
+            "text": "Install or reinstall a bot and return its token",
+            "variables": [
+              {
+                "name": "appId",
+                "text": "Slack app ID (A…)",
+                "arg": true
+              },
+              {
+                "name": "workspace",
+                "text": "Verify the workspace ID for API operations (T…)",
+                "default": ""
+              },
+              {
+                "name": "credentialsFile",
+                "text": "Private app credentials file. Defaults to slack-apps/<appId>.json under CLOUD_STATE_DIR or ~/.oauth.",
+                "default": ""
+              },
+              {
+                "name": "wait",
+                "text": "Wait for Slack approval. Locally, print a Slack link and receive the redirect on localhost. Use false with a hosted callback for separate approval.",
+                "default": "true",
+                "options": [
+                  "true",
+                  "false"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "uninstall",
+          "execute": [
+            "confirm:Uninstall Slack app ${appId} and revoke its tokens in this workspace",
+            "${packageDir}/aux4-slack uninstall-bot values(appId, workspace, credentialsFile)"
+          ],
+          "help": {
+            "text": "Uninstall one workspace installation and revoke its tokens",
+            "variables": [
+              {
+                "name": "appId",
+                "text": "Slack app ID (A…)",
+                "arg": true
+              },
+              {
+                "name": "workspace",
+                "text": "Verify the workspace ID for API operations (T…)",
+                "default": ""
+              },
+              {
+                "name": "credentialsFile",
+                "text": "Private app credentials file. Defaults to slack-apps/<appId>.json under CLOUD_STATE_DIR or ~/.oauth.",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "list",
+          "execute": [
+            "${packageDir}/aux4-slack list-bots values(find, as, tokenFile, apiUrl)"
+          ],
+          "help": {
+            "text": "List active workspace bots and their Slack app IDs",
+            "variables": [
+              {
+                "name": "find",
+                "text": "Filter by name or ID",
+                "default": ""
+              },
+              {
+                "name": "as",
+                "text": "Require a matching login (user or bot)",
+                "default": "",
+                "options": [
+                  "user",
+                  "bot"
+                ]
+              },
+              {
+                "name": "tokenFile",
+                "text": "Where Slack tokens are stored",
+                "default": "${aux4HomeDir}/.oauth/slack.json",
+                "env": "AUX4_SLACK_TOKEN_FILE"
+              },
+              {
+                "name": "apiUrl",
+                "text": "Slack Web API base URL",
+                "default": "https://slack.com/api",
+                "env": "SLACK_API_URL",
+                "private": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "info",
+          "execute": [
+            "${packageDir}/aux4-slack bot-info values(appId, botId, as, tokenFile, apiUrl)"
+          ],
+          "help": {
+            "text": "Show a bot’s name, app ID, bot ID, user ID and workspace ID",
+            "variables": [
+              {
+                "name": "appId",
+                "text": "Slack app ID (A…) from bot create or bot list",
+                "default": ""
+              },
+              {
+                "name": "botId",
+                "text": "Slack bot ID (B…) instead of an app ID",
+                "default": ""
+              },
+              {
+                "name": "as",
+                "text": "Require a matching login (user or bot)",
+                "default": "",
+                "options": [
+                  "user",
+                  "bot"
+                ]
+              },
+              {
+                "name": "tokenFile",
+                "text": "Where Slack tokens are stored",
+                "default": "${aux4HomeDir}/.oauth/slack.json",
+                "env": "AUX4_SLACK_TOKEN_FILE"
+              },
+              {
+                "name": "apiUrl",
+                "text": "Slack Web API base URL",
+                "default": "https://slack.com/api",
+                "env": "SLACK_API_URL",
+                "private": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "delete",
+          "execute": [
+            "confirm:Permanently delete Slack app ${appId} and its bot from all workspaces?",
+            "${packageDir}/aux4-slack delete-bot values(appId, workspace)"
+          ],
+          "help": {
+            "text": "Permanently delete a Slack app and its bot",
+            "variables": [
+              {
+                "name": "appId",
+                "text": "Slack app ID (A…) from slack bot list",
+                "arg": true
+              },
+              {
+                "name": "workspace",
+                "text": "Verify the workspace ID for API operations (T…)",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "callback",
+          "execute": [
+            "aux4 oauth session callback --namespace slack param(query)"
+          ],
+          "help": {
+            "text": "Receive Slack OAuth approval through aux4/api",
+            "variables": [
+              {
+                "name": "query",
+                "default": "{}",
+                "text": "OAuth query from aux4/api",
+                "private": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "slack:auth",
+      "commands": [
+        {
+          "name": "login",
+          "execute": [
+            "${packageDir}/aux4-slack login values(userToken, botToken, clientId, clientSecret, scopes, userScopes, callbackUrl, authorizeUrl, oauthAccessUrl, tokenFile, apiUrl, as)"
+          ],
+          "help": {
+            "text": "Authenticate one Slack user or bot with a token or OAuth",
+            "variables": [
+              {
+                "name": "as",
+                "text": "Login identity (OAuth defaults to user, pasted token determines identity)",
+                "default": "",
+                "options": [
+                  "user",
+                  "bot"
+                ]
+              },
+              {
+                "name": "userToken",
+                "text": "Existing user token (xoxp-…) to store without a browser (or SLACK_USER_TOKEN)",
+                "default": ""
+              },
+              {
+                "name": "botToken",
+                "text": "Existing bot token (xoxb-…) to store without a browser (or SLACK_BOT_TOKEN)",
+                "default": ""
+              },
+              {
+                "name": "clientId",
+                "text": "Slack app client ID (starts the hosted OAuth flow)",
+                "default": "",
+                "env": "SLACK_CLIENT_ID"
+              },
+              {
+                "name": "clientSecret",
+                "text": "Slack app client secret (required for hosted OAuth) (or SLACK_CLIENT_SECRET)",
+                "default": ""
+              },
+              {
+                "name": "scopes",
+                "text": "Comma-separated bot scopes to request during OAuth",
+                "default": "chat:write,channels:read,channels:history,groups:read,groups:history,im:read,im:history,mpim:read,mpim:history,users:read,files:read,reactions:write,channels:join"
+              },
+              {
+                "name": "userScopes",
+                "text": "Comma-separated user scopes to request during OAuth (search:read is user-only)",
+                "default": "chat:write,channels:read,channels:history,groups:history,im:read,im:history,mpim:history,users:read,files:read,search:read,reactions:write"
+              },
+              {
+                "name": "callbackUrl",
+                "text": "Hosted HTTPS OAuth callback URL",
+                "default": "",
+                "env": "SLACK_CALLBACK_URL"
+              },
+              {
+                "name": "tokenFile",
+                "text": "Where Slack tokens are stored",
+                "default": "${aux4HomeDir}/.oauth/slack.json",
+                "env": "AUX4_SLACK_TOKEN_FILE"
+              },
+              {
+                "name": "authorizeUrl",
+                "text": "OAuth authorize endpoint",
+                "default": "https://slack.com/oauth/v2/authorize",
+                "env": "SLACK_OAUTH_AUTHORIZE_URL",
+                "private": true
+              },
+              {
+                "name": "oauthAccessUrl",
+                "text": "OAuth token exchange endpoint",
+                "default": "https://slack.com/api/oauth.v2.access",
+                "env": "SLACK_OAUTH_ACCESS_URL",
+                "private": true
+              },
+              {
+                "name": "apiUrl",
+                "text": "Slack Web API base URL",
+                "default": "https://slack.com/api",
+                "env": "SLACK_API_URL",
+                "private": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "logout",
+          "execute": [
+            "${packageDir}/aux4-slack logout values(tokenFile)"
+          ],
+          "help": {
+            "text": "Remove stored Slack credentials",
+            "variables": [
+              {
+                "name": "tokenFile",
+                "text": "Where Slack tokens are stored",
+                "default": "${aux4HomeDir}/.oauth/slack.json",
+                "env": "AUX4_SLACK_TOKEN_FILE"
+              }
+            ]
+          }
+        },
+        {
+          "name": "status",
+          "execute": [
+            "${packageDir}/aux4-slack status values(tokenFile, apiUrl)"
+          ],
+          "help": {
+            "text": "Show the team and verify the active Slack identity",
+            "variables": [
+              {
+                "name": "tokenFile",
+                "text": "Where Slack tokens are stored",
+                "default": "${aux4HomeDir}/.oauth/slack.json",
+                "env": "AUX4_SLACK_TOKEN_FILE"
+              },
+              {
+                "name": "apiUrl",
+                "text": "Slack Web API base URL",
+                "default": "https://slack.com/api",
+                "env": "SLACK_API_URL",
+                "private": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "slack:channel",
+      "commands": [
+        {
+          "name": "list",
+          "execute": [
+            "${packageDir}/aux4-slack channels values(types, limit, find, as, tokenFile, apiUrl)"
+          ],
+          "help": {
+            "text": "List channels",
+            "variables": [
+              {
+                "name": "types",
+                "text": "Comma-separated conversation types",
+                "default": "public_channel",
+                "options": [
+                  "public_channel",
+                  "private_channel",
+                  "public_channel,private_channel"
+                ]
+              },
+              {
+                "name": "limit",
+                "text": "Number of channels to return",
+                "default": "100"
+              },
+              {
+                "name": "find",
+                "text": "Filter channels by a substring of the name",
+                "default": ""
+              },
+              {
+                "name": "as",
+                "text": "Require a matching login (user or bot)",
+                "default": "",
+                "options": [
+                  "user",
+                  "bot"
+                ]
+              },
+              {
+                "name": "tokenFile",
+                "text": "Where Slack tokens are stored",
+                "default": "${aux4HomeDir}/.oauth/slack.json",
+                "env": "AUX4_SLACK_TOKEN_FILE"
+              },
+              {
+                "name": "apiUrl",
+                "text": "Slack Web API base URL",
+                "default": "https://slack.com/api",
+                "env": "SLACK_API_URL",
+                "private": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "info",
+          "execute": [
+            "${packageDir}/aux4-slack channel values(channel, as, tokenFile, apiUrl) | aux4 curl form value(apiUrl)/conversations.info | ${packageDir}/aux4-slack check conversations.info"
+          ],
+          "help": {
+            "text": "Show information about a channel",
+            "variables": [
+              {
+                "name": "channel",
+                "text": "Channel ID (C…) or #name",
+                "arg": true
+              },
+              {
+                "name": "as",
+                "text": "Require a matching login (user or bot)",
+                "default": "",
+                "options": [
+                  "user",
+                  "bot"
+                ]
+              },
+              {
+                "name": "tokenFile",
+                "text": "Where Slack tokens are stored",
+                "default": "${aux4HomeDir}/.oauth/slack.json",
+                "env": "AUX4_SLACK_TOKEN_FILE"
+              },
+              {
+                "name": "apiUrl",
+                "text": "Slack Web API base URL",
+                "default": "https://slack.com/api",
+                "env": "SLACK_API_URL",
+                "private": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "join",
+          "execute": [
+            "${packageDir}/aux4-slack join values(channel, as, tokenFile, apiUrl) | aux4 curl form value(apiUrl)/conversations.join | ${packageDir}/aux4-slack check conversations.join"
+          ],
+          "help": {
+            "text": "Join a public channel",
+            "variables": [
+              {
+                "name": "channel",
+                "text": "Channel ID (C…) or #name",
+                "arg": true
+              },
+              {
+                "name": "as",
+                "text": "Require a matching login (user or bot)",
+                "default": "",
+                "options": [
+                  "user",
+                  "bot"
+                ]
+              },
+              {
+                "name": "tokenFile",
+                "text": "Where Slack tokens are stored",
+                "default": "${aux4HomeDir}/.oauth/slack.json",
+                "env": "AUX4_SLACK_TOKEN_FILE"
+              },
+              {
+                "name": "apiUrl",
+                "text": "Slack Web API base URL",
+                "default": "https://slack.com/api",
+                "env": "SLACK_API_URL",
+                "private": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "members",
+          "execute": [
+            "${packageDir}/aux4-slack members values(channel, ids, as, tokenFile, apiUrl)"
+          ],
+          "help": {
+            "text": "List the members of a channel, enriched with names",
+            "variables": [
+              {
+                "name": "channel",
+                "text": "Channel ID (C…) or #name",
+                "arg": true
+              },
+              {
+                "name": "ids",
+                "text": "Print raw member IDs only (skip name enrichment)",
+                "default": "false"
+              },
+              {
+                "name": "as",
+                "text": "Require a matching login (user or bot)",
+                "default": "",
+                "options": [
+                  "user",
+                  "bot"
+                ]
+              },
+              {
+                "name": "tokenFile",
+                "text": "Where Slack tokens are stored",
+                "default": "${aux4HomeDir}/.oauth/slack.json",
+                "env": "AUX4_SLACK_TOKEN_FILE"
+              },
+              {
+                "name": "apiUrl",
+                "text": "Slack Web API base URL",
+                "default": "https://slack.com/api",
+                "env": "SLACK_API_URL",
+                "private": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "message",
+          "execute": [
+            "profile:slack:message"
+          ],
+          "help": {
+            "text": "Send and read messages in this channel"
+          }
+        }
+      ]
+    },
+    {
+      "name": "slack:dm",
+      "commands": [
+        {
+          "name": "list",
+          "execute": [
+            "${packageDir}/aux4-slack dm-list values(limit, as, tokenFile, apiUrl) | aux4 curl form value(apiUrl)/conversations.list | ${packageDir}/aux4-slack check conversations.list"
+          ],
+          "help": {
+            "text": "List your open direct message conversations",
+            "variables": [
+              {
+                "name": "limit",
+                "text": "Number of conversations to return",
+                "default": "100"
+              },
+              {
+                "name": "as",
+                "text": "Require a matching login (user or bot)",
+                "default": "",
+                "options": [
+                  "user",
+                  "bot"
+                ]
+              },
+              {
+                "name": "tokenFile",
+                "text": "Where Slack tokens are stored",
+                "default": "${aux4HomeDir}/.oauth/slack.json",
+                "env": "AUX4_SLACK_TOKEN_FILE"
+              },
+              {
+                "name": "apiUrl",
+                "text": "Slack Web API base URL",
+                "default": "https://slack.com/api",
+                "env": "SLACK_API_URL",
+                "private": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "open",
+          "execute": [
+            "${packageDir}/aux4-slack dm-open values(users, as, tokenFile, apiUrl) | aux4 curl form value(apiUrl)/conversations.open | ${packageDir}/aux4-slack check conversations.open"
+          ],
+          "help": {
+            "text": "Open a direct message conversation and print its conversation ID",
+            "variables": [
+              {
+                "name": "users",
+                "text": "Comma-separated user IDs (U…)",
+                "default": ""
+              },
+              {
+                "name": "as",
+                "text": "Require a matching login (user or bot)",
+                "default": "",
+                "options": [
+                  "user",
+                  "bot"
+                ]
+              },
+              {
+                "name": "tokenFile",
+                "text": "Where Slack tokens are stored",
+                "default": "${aux4HomeDir}/.oauth/slack.json",
+                "env": "AUX4_SLACK_TOKEN_FILE"
+              },
+              {
+                "name": "apiUrl",
+                "text": "Slack Web API base URL",
+                "default": "https://slack.com/api",
+                "env": "SLACK_API_URL",
+                "private": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "message",
+          "execute": [
+            "profile:slack:message"
+          ],
+          "help": {
+            "text": "Send and read direct messages"
+          }
+        }
+      ]
+    },
+    {
+      "name": "slack:message",
+      "commands": [
+        {
+          "name": "post",
+          "execute": [
+            "${packageDir}/aux4-slack post values(channel, users, text, thread, blocks, broadcast, as, tokenFile, apiUrl) | aux4 curl form value(apiUrl)/chat.postMessage | ${packageDir}/aux4-slack check chat.postMessage"
+          ],
+          "help": {
+            "text": "Post a message to a channel or DM",
+            "variables": [
+              {
+                "name": "channel",
+                "text": "Target conversation: channel ID (C…), #name, or a conversation ID",
+                "default": ""
+              },
+              {
+                "name": "users",
+                "text": "Target a DM/mpim by comma-separated user IDs (U…) instead of --channel",
+                "default": ""
+              },
+              {
+                "name": "text",
+                "text": "The message text (bare @handle and #channel tokens are resolved to links)",
+                "default": ""
+              },
+              {
+                "name": "thread",
+                "text": "Parent message timestamp to post into a thread",
+                "default": ""
+              },
+              {
+                "name": "blocks",
+                "text": "Block Kit JSON array (advanced layout)",
+                "default": ""
+              },
+              {
+                "name": "broadcast",
+                "text": "Append a channel-wide mention",
+                "default": "",
+                "options": [
+                  "here",
+                  "channel",
+                  "everyone"
+                ]
+              },
+              {
+                "name": "as",
+                "text": "Require a matching login (user or bot)",
+                "default": "",
+                "options": [
+                  "user",
+                  "bot"
+                ]
+              },
+              {
+                "name": "tokenFile",
+                "text": "Where Slack tokens are stored",
+                "default": "${aux4HomeDir}/.oauth/slack.json",
+                "env": "AUX4_SLACK_TOKEN_FILE"
+              },
+              {
+                "name": "apiUrl",
+                "text": "Slack Web API base URL",
+                "default": "https://slack.com/api",
+                "env": "SLACK_API_URL",
+                "private": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "reply",
+          "execute": [
+            "${packageDir}/aux4-slack reply values(channel, users, ts, text, broadcast, as, tokenFile, apiUrl) | aux4 curl form value(apiUrl)/chat.postMessage | ${packageDir}/aux4-slack check chat.postMessage"
+          ],
+          "help": {
+            "text": "Reply to a message in its thread",
+            "variables": [
+              {
+                "name": "channel",
+                "text": "Target conversation: channel ID (C…), #name, or a conversation ID",
+                "default": ""
+              },
+              {
+                "name": "users",
+                "text": "Target a DM/mpim by comma-separated user IDs (U…) instead of --channel",
+                "default": ""
+              },
+              {
+                "name": "ts",
+                "text": "Timestamp of the parent message",
+                "default": ""
+              },
+              {
+                "name": "text",
+                "text": "The reply text (bare @handle and #channel tokens are resolved to links)",
+                "default": ""
+              },
+              {
+                "name": "broadcast",
+                "text": "Append a channel-wide mention",
+                "default": "",
+                "options": [
+                  "here",
+                  "channel",
+                  "everyone"
+                ]
+              },
+              {
+                "name": "as",
+                "text": "Require a matching login (user or bot)",
+                "default": "",
+                "options": [
+                  "user",
+                  "bot"
+                ]
+              },
+              {
+                "name": "tokenFile",
+                "text": "Where Slack tokens are stored",
+                "default": "${aux4HomeDir}/.oauth/slack.json",
+                "env": "AUX4_SLACK_TOKEN_FILE"
+              },
+              {
+                "name": "apiUrl",
+                "text": "Slack Web API base URL",
+                "default": "https://slack.com/api",
+                "env": "SLACK_API_URL",
+                "private": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "read",
+          "execute": [
+            "${packageDir}/aux4-slack read values(channel, users, limit, as, tokenFile, apiUrl) | aux4 curl form value(apiUrl)/conversations.history | ${packageDir}/aux4-slack check conversations.history"
+          ],
+          "help": {
+            "text": "Read recent messages from a channel or DM",
+            "variables": [
+              {
+                "name": "channel",
+                "text": "Target conversation: channel ID (C…), #name, or a conversation ID",
+                "default": ""
+              },
+              {
+                "name": "users",
+                "text": "Target a DM/mpim by comma-separated user IDs (U…) instead of --channel",
+                "default": ""
+              },
+              {
+                "name": "limit",
+                "text": "Number of messages to return",
+                "default": "20"
+              },
+              {
+                "name": "as",
+                "text": "Require a matching login (user or bot)",
+                "default": "",
+                "options": [
+                  "user",
+                  "bot"
+                ]
+              },
+              {
+                "name": "tokenFile",
+                "text": "Where Slack tokens are stored",
+                "default": "${aux4HomeDir}/.oauth/slack.json",
+                "env": "AUX4_SLACK_TOKEN_FILE"
+              },
+              {
+                "name": "apiUrl",
+                "text": "Slack Web API base URL",
+                "default": "https://slack.com/api",
+                "env": "SLACK_API_URL",
+                "private": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "replies",
+          "execute": [
+            "${packageDir}/aux4-slack replies values(channel, users, ts, as, tokenFile, apiUrl) | aux4 curl form value(apiUrl)/conversations.replies | ${packageDir}/aux4-slack check conversations.replies"
+          ],
+          "help": {
+            "text": "Read all replies in a thread",
+            "variables": [
+              {
+                "name": "channel",
+                "text": "Target conversation: channel ID (C…), #name, or a conversation ID",
+                "default": ""
+              },
+              {
+                "name": "users",
+                "text": "Target a DM/mpim by comma-separated user IDs (U…) instead of --channel",
+                "default": ""
+              },
+              {
+                "name": "ts",
+                "text": "Timestamp of the parent message",
+                "default": ""
+              },
+              {
+                "name": "as",
+                "text": "Require a matching login (user or bot)",
+                "default": "",
+                "options": [
+                  "user",
+                  "bot"
+                ]
+              },
+              {
+                "name": "tokenFile",
+                "text": "Where Slack tokens are stored",
+                "default": "${aux4HomeDir}/.oauth/slack.json",
+                "env": "AUX4_SLACK_TOKEN_FILE"
+              },
+              {
+                "name": "apiUrl",
+                "text": "Slack Web API base URL",
+                "default": "https://slack.com/api",
+                "env": "SLACK_API_URL",
+                "private": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "update",
+          "execute": [
+            "${packageDir}/aux4-slack update values(channel, users, ts, text, as, tokenFile, apiUrl) | aux4 curl form value(apiUrl)/chat.update | ${packageDir}/aux4-slack check chat.update"
+          ],
+          "help": {
+            "text": "Edit an existing message",
+            "variables": [
+              {
+                "name": "channel",
+                "text": "Target conversation: channel ID (C…), #name, or a conversation ID",
+                "default": ""
+              },
+              {
+                "name": "users",
+                "text": "Target a DM/mpim by comma-separated user IDs (U…) instead of --channel",
+                "default": ""
+              },
+              {
+                "name": "ts",
+                "text": "Timestamp of the message to edit",
+                "default": ""
+              },
+              {
+                "name": "text",
+                "text": "The new message text (bare @handle and #channel tokens are resolved to links)",
+                "default": ""
+              },
+              {
+                "name": "as",
+                "text": "Require a matching login (user or bot)",
+                "default": "",
+                "options": [
+                  "user",
+                  "bot"
+                ]
+              },
+              {
+                "name": "tokenFile",
+                "text": "Where Slack tokens are stored",
+                "default": "${aux4HomeDir}/.oauth/slack.json",
+                "env": "AUX4_SLACK_TOKEN_FILE"
+              },
+              {
+                "name": "apiUrl",
+                "text": "Slack Web API base URL",
+                "default": "https://slack.com/api",
+                "env": "SLACK_API_URL",
+                "private": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "delete",
+          "execute": [
+            "confirm:Delete message ${ts}?",
+            "${packageDir}/aux4-slack delete values(channel, users, ts, as, tokenFile, apiUrl) | aux4 curl form value(apiUrl)/chat.delete | ${packageDir}/aux4-slack check chat.delete"
+          ],
+          "help": {
+            "text": "Delete a message",
+            "variables": [
+              {
+                "name": "channel",
+                "text": "Target conversation: channel ID (C…), #name, or a conversation ID",
+                "default": ""
+              },
+              {
+                "name": "users",
+                "text": "Target a DM/mpim by comma-separated user IDs (U…) instead of --channel",
+                "default": ""
+              },
+              {
+                "name": "ts",
+                "text": "Timestamp of the message to delete",
+                "default": ""
+              },
+              {
+                "name": "as",
+                "text": "Require a matching login (user or bot)",
+                "default": "",
+                "options": [
+                  "user",
+                  "bot"
+                ]
+              },
+              {
+                "name": "tokenFile",
+                "text": "Where Slack tokens are stored",
+                "default": "${aux4HomeDir}/.oauth/slack.json",
+                "env": "AUX4_SLACK_TOKEN_FILE"
+              },
+              {
+                "name": "apiUrl",
+                "text": "Slack Web API base URL",
+                "default": "https://slack.com/api",
+                "env": "SLACK_API_URL",
+                "private": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "react",
+          "execute": [
+            "profile:slack:message:react"
+          ],
+          "help": {
+            "text": "Add, list, and remove message reactions"
+          }
+        }
+      ]
+    },
+    {
+      "name": "slack:message:react",
+      "commands": [
+        {
+          "name": "add",
+          "execute": [
+            "${packageDir}/aux4-slack react-add values(channel, users, ts, emoji, as, tokenFile, apiUrl) | aux4 curl form value(apiUrl)/reactions.add | ${packageDir}/aux4-slack check reactions.add"
+          ],
+          "help": {
+            "text": "Add an emoji reaction to a message",
+            "variables": [
+              {
+                "name": "channel",
+                "text": "Target conversation: channel ID (C…), #name, or a conversation ID",
+                "default": ""
+              },
+              {
+                "name": "users",
+                "text": "Target a DM/mpim by comma-separated user IDs (U…) instead of --channel",
+                "default": ""
+              },
+              {
+                "name": "ts",
+                "text": "Message timestamp",
+                "default": ""
+              },
+              {
+                "name": "emoji",
+                "text": "Emoji name without colons (e.g. thumbsup)",
+                "default": ""
+              },
+              {
+                "name": "as",
+                "text": "Require a matching login (user or bot)",
+                "default": "",
+                "options": [
+                  "user",
+                  "bot"
+                ]
+              },
+              {
+                "name": "tokenFile",
+                "text": "Where Slack tokens are stored",
+                "default": "${aux4HomeDir}/.oauth/slack.json",
+                "env": "AUX4_SLACK_TOKEN_FILE"
+              },
+              {
+                "name": "apiUrl",
+                "text": "Slack Web API base URL",
+                "default": "https://slack.com/api",
+                "env": "SLACK_API_URL",
+                "private": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "list",
+          "execute": [
+            "${packageDir}/aux4-slack react-list values(channel, users, ts, as, tokenFile, apiUrl) | aux4 curl form value(apiUrl)/reactions.get | ${packageDir}/aux4-slack check reactions.get"
+          ],
+          "help": {
+            "text": "List the reactions on a message",
+            "variables": [
+              {
+                "name": "channel",
+                "text": "Target conversation: channel ID (C…), #name, or a conversation ID",
+                "default": ""
+              },
+              {
+                "name": "users",
+                "text": "Target a DM/mpim by comma-separated user IDs (U…) instead of --channel",
+                "default": ""
+              },
+              {
+                "name": "ts",
+                "text": "Message timestamp",
+                "default": ""
+              },
+              {
+                "name": "as",
+                "text": "Require a matching login (user or bot)",
+                "default": "",
+                "options": [
+                  "user",
+                  "bot"
+                ]
+              },
+              {
+                "name": "tokenFile",
+                "text": "Where Slack tokens are stored",
+                "default": "${aux4HomeDir}/.oauth/slack.json",
+                "env": "AUX4_SLACK_TOKEN_FILE"
+              },
+              {
+                "name": "apiUrl",
+                "text": "Slack Web API base URL",
+                "default": "https://slack.com/api",
+                "env": "SLACK_API_URL",
+                "private": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "remove",
+          "execute": [
+            "${packageDir}/aux4-slack react-remove values(channel, users, ts, emoji, as, tokenFile, apiUrl) | aux4 curl form value(apiUrl)/reactions.remove | ${packageDir}/aux4-slack check reactions.remove"
+          ],
+          "help": {
+            "text": "Remove an emoji reaction from a message",
+            "variables": [
+              {
+                "name": "channel",
+                "text": "Target conversation: channel ID (C…), #name, or a conversation ID",
+                "default": ""
+              },
+              {
+                "name": "users",
+                "text": "Target a DM/mpim by comma-separated user IDs (U…) instead of --channel",
+                "default": ""
+              },
+              {
+                "name": "ts",
+                "text": "Message timestamp",
+                "default": ""
+              },
+              {
+                "name": "emoji",
+                "text": "Emoji name without colons (e.g. thumbsup)",
+                "default": ""
+              },
+              {
+                "name": "as",
+                "text": "Require a matching login (user or bot)",
+                "default": "",
+                "options": [
+                  "user",
+                  "bot"
+                ]
+              },
+              {
+                "name": "tokenFile",
+                "text": "Where Slack tokens are stored",
+                "default": "${aux4HomeDir}/.oauth/slack.json",
+                "env": "AUX4_SLACK_TOKEN_FILE"
+              },
+              {
+                "name": "apiUrl",
+                "text": "Slack Web API base URL",
+                "default": "https://slack.com/api",
+                "env": "SLACK_API_URL",
+                "private": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "slack:user",
+      "commands": [
+        {
+          "name": "list",
+          "execute": [
+            "${packageDir}/aux4-slack users values(limit, find, as, tokenFile, apiUrl)"
+          ],
+          "help": {
+            "text": "List workspace users, or filter them with --find",
+            "variables": [
+              {
+                "name": "limit",
+                "text": "Number of users to return",
+                "default": "100"
+              },
+              {
+                "name": "find",
+                "text": "Filter users by a substring of name, real name, or display name",
+                "default": ""
+              },
+              {
+                "name": "as",
+                "text": "Require a matching login (user or bot)",
+                "default": "",
+                "options": [
+                  "user",
+                  "bot"
+                ]
+              },
+              {
+                "name": "tokenFile",
+                "text": "Where Slack tokens are stored",
+                "default": "${aux4HomeDir}/.oauth/slack.json",
+                "env": "AUX4_SLACK_TOKEN_FILE"
+              },
+              {
+                "name": "apiUrl",
+                "text": "Slack Web API base URL",
+                "default": "https://slack.com/api",
+                "env": "SLACK_API_URL",
+                "private": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "info",
+          "execute": [
+            "${packageDir}/aux4-slack user values(user, email, as, tokenFile, apiUrl)"
+          ],
+          "help": {
+            "text": "Show information about a user by ID or email",
+            "variables": [
+              {
+                "name": "user",
+                "text": "User ID (U…)",
+                "arg": true,
+                "default": ""
+              },
+              {
+                "name": "email",
+                "text": "Look up a user by email address instead of ID",
+                "default": ""
+              },
+              {
+                "name": "as",
+                "text": "Require a matching login (user or bot)",
+                "default": "",
+                "options": [
+                  "user",
+                  "bot"
+                ]
+              },
+              {
+                "name": "tokenFile",
+                "text": "Where Slack tokens are stored",
+                "default": "${aux4HomeDir}/.oauth/slack.json",
+                "env": "AUX4_SLACK_TOKEN_FILE"
+              },
+              {
+                "name": "apiUrl",
+                "text": "Slack Web API base URL",
+                "default": "https://slack.com/api",
+                "env": "SLACK_API_URL",
+                "private": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "profile",
+          "execute": [
+            "profile:slack:user:profile"
+          ],
+          "help": {
+            "text": "Get or set a user profile / your status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "slack:user:profile",
+      "commands": [
+        {
+          "name": "get",
+          "execute": [
+            "${packageDir}/aux4-slack profile-get values(user, as, tokenFile, apiUrl) | aux4 curl form value(apiUrl)/users.profile.get | ${packageDir}/aux4-slack check users.profile.get"
+          ],
+          "help": {
+            "text": "Get a user's profile (defaults to your own)",
+            "variables": [
+              {
+                "name": "user",
+                "text": "User ID (U…) to fetch (defaults to you)",
+                "default": ""
+              },
+              {
+                "name": "as",
+                "text": "Require a matching login (user or bot)",
+                "default": "",
+                "options": [
+                  "user",
+                  "bot"
+                ]
+              },
+              {
+                "name": "tokenFile",
+                "text": "Where Slack tokens are stored",
+                "default": "${aux4HomeDir}/.oauth/slack.json",
+                "env": "AUX4_SLACK_TOKEN_FILE"
+              },
+              {
+                "name": "apiUrl",
+                "text": "Slack Web API base URL",
+                "default": "https://slack.com/api",
+                "env": "SLACK_API_URL",
+                "private": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "set",
+          "execute": [
+            "${packageDir}/aux4-slack profile-set values(status, emoji, expiration, tokenFile, apiUrl) | aux4 curl form value(apiUrl)/users.profile.set | ${packageDir}/aux4-slack check users.profile.set"
+          ],
+          "help": {
+            "text": "Set your Slack status (requires a user token)",
+            "variables": [
+              {
+                "name": "status",
+                "text": "Status text",
+                "default": ""
+              },
+              {
+                "name": "emoji",
+                "text": "Status emoji, colon-wrapped (e.g. :palm_tree:)",
+                "default": ""
+              },
+              {
+                "name": "expiration",
+                "text": "Status expiration as a Unix timestamp (0 = never)",
+                "default": ""
+              },
+              {
+                "name": "tokenFile",
+                "text": "Where Slack tokens are stored",
+                "default": "${aux4HomeDir}/.oauth/slack.json",
+                "env": "AUX4_SLACK_TOKEN_FILE"
+              },
+              {
+                "name": "apiUrl",
+                "text": "Slack Web API base URL",
+                "default": "https://slack.com/api",
+                "env": "SLACK_API_URL",
+                "private": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "slack:usergroup",
+      "commands": [
+        {
+          "name": "list",
+          "execute": [
+            "${packageDir}/aux4-slack usergroups values(as, tokenFile, apiUrl) | aux4 curl form value(apiUrl)/usergroups.list | ${packageDir}/aux4-slack check usergroups.list"
+          ],
+          "help": {
+            "text": "List the workspace's user groups",
+            "variables": [
+              {
+                "name": "as",
+                "text": "Require a matching login (user or bot)",
+                "default": "",
+                "options": [
+                  "user",
+                  "bot"
+                ]
+              },
+              {
+                "name": "tokenFile",
+                "text": "Where Slack tokens are stored",
+                "default": "${aux4HomeDir}/.oauth/slack.json",
+                "env": "AUX4_SLACK_TOKEN_FILE"
+              },
+              {
+                "name": "apiUrl",
+                "text": "Slack Web API base URL",
+                "default": "https://slack.com/api",
+                "env": "SLACK_API_URL",
+                "private": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "slack:file",
+      "commands": [
+        {
+          "name": "list",
+          "execute": [
+            "${packageDir}/aux4-slack files values(channel, limit, as, tokenFile, apiUrl) | aux4 curl form value(apiUrl)/files.list | ${packageDir}/aux4-slack check files.list"
+          ],
+          "help": {
+            "text": "List files, optionally filtered by channel",
+            "variables": [
+              {
+                "name": "channel",
+                "text": "Channel ID (C…) or #name to filter by",
+                "default": ""
+              },
+              {
+                "name": "limit",
+                "text": "Number of files to return",
+                "default": "20"
+              },
+              {
+                "name": "as",
+                "text": "Require a matching login (user or bot)",
+                "default": "",
+                "options": [
+                  "user",
+                  "bot"
+                ]
+              },
+              {
+                "name": "tokenFile",
+                "text": "Where Slack tokens are stored",
+                "default": "${aux4HomeDir}/.oauth/slack.json",
+                "env": "AUX4_SLACK_TOKEN_FILE"
+              },
+              {
+                "name": "apiUrl",
+                "text": "Slack Web API base URL",
+                "default": "https://slack.com/api",
+                "env": "SLACK_API_URL",
+                "private": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "upload",
+          "execute": [
+            "stdin:${packageDir}/aux4-slack upload values(content, filetype, channel, title, comment, thread, as, tokenFile, apiUrl, file*)"
+          ],
+          "help": {
+            "text": "Upload one or more files (or an inline snippet) as a single message, optionally shared into a channel",
+            "variables": [
+              {
+                "name": "file",
+                "text": "Path to a local file to upload; repeat --file to attach several to one message",
+                "default": "",
+                "multiple": true
+              },
+              {
+                "name": "content",
+                "text": "Inline text to upload as a snippet (mutually exclusive with --file)",
+                "default": ""
+              },
+              {
+                "name": "filetype",
+                "text": "Snippet language, used for the filename extension so Slack renders it inline",
+                "default": "text"
+              },
+              {
+                "name": "channel",
+                "text": "Channel ID (C…) or #name to share the upload into",
+                "default": ""
+              },
+              {
+                "name": "title",
+                "text": "Title for the file (single file/snippet only; multiple files keep their names)",
+                "default": ""
+              },
+              {
+                "name": "comment",
+                "text": "Message text posted with the upload (initial_comment)",
+                "default": ""
+              },
+              {
+                "name": "thread",
+                "text": "Parent message timestamp to post the upload into a thread",
+                "default": ""
+              },
+              {
+                "name": "as",
+                "text": "Require a matching login (user or bot)",
+                "default": "",
+                "options": [
+                  "user",
+                  "bot"
+                ]
+              },
+              {
+                "name": "tokenFile",
+                "text": "Where Slack tokens are stored",
+                "default": "${aux4HomeDir}/.oauth/slack.json",
+                "env": "AUX4_SLACK_TOKEN_FILE"
+              },
+              {
+                "name": "apiUrl",
+                "text": "Slack Web API base URL",
+                "default": "https://slack.com/api",
+                "env": "SLACK_API_URL",
+                "private": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "download",
+          "execute": [
+            "${packageDir}/aux4-slack download values(fileId, output, as, tokenFile, apiUrl)"
+          ],
+          "help": {
+            "text": "Download a file by ID",
+            "variables": [
+              {
+                "name": "fileId",
+                "text": "File ID (F…)",
+                "arg": true
+              },
+              {
+                "name": "output",
+                "text": "Output file path",
+                "default": ""
+              },
+              {
+                "name": "as",
+                "text": "Require a matching login (user or bot)",
+                "default": "",
+                "options": [
+                  "user",
+                  "bot"
+                ]
+              },
+              {
+                "name": "tokenFile",
+                "text": "Where Slack tokens are stored",
+                "default": "${aux4HomeDir}/.oauth/slack.json",
+                "env": "AUX4_SLACK_TOKEN_FILE"
+              },
+              {
+                "name": "apiUrl",
+                "text": "Slack Web API base URL",
+                "default": "https://slack.com/api",
+                "env": "SLACK_API_URL",
+                "private": true
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "git": "https://github.com/aux4-community/slack",
+  "dependencies": [
+    "aux4/curl",
+    "aux4/oauth"
+  ]
+}

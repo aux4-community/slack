@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Create a Slack bot · aux4</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7fa;color:#192338;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{display:flex;align-items:center;gap:16px;padding:18px 6%;background:white;border-bottom:1px solid #e1e5ed;color:#60708a}header strong{font:bold 23px monospace;letter-spacing:-1.5px;color:#192338}
+main{max-width:1000px;margin:5vh auto;padding:0 24px}h1{font-size:32px;letter-spacing:-1px;margin:0}p{margin:5px 0 18px;color:#57657b}section{display:grid;grid-template-columns:1.4fr 1fr;gap:26px;align-items:start;margin:25px 0}
+form,aside{padding:26px;background:white;border:1px solid #dfe3ea;border-radius:16px;box-shadow:0 3px 9px #233a5506}
+label,summary{font-weight:600;display:block}summary{cursor:pointer;display:list-item}input:not([type=checkbox]){margin:6px 0 16px;width:100%;border:1px solid #cbd2df;border-radius:8px;padding:11px;font:inherit;color:inherit}
+small{font-size:13px;color:#65718a;font-weight:400}input:focus{outline:2px solid #6978d8}input[type=checkbox]{accent-color:#394eb3;width:17px;height:17px;margin:0 8px 0 0;vertical-align:middle}
+.row{padding:10px 0;font-weight:500}details{border-top:1px solid #e5e9ef;margin-top:15px;padding:15px 0}details label{margin-top:12px}
+button{display:block;width:100%;background:#3549ad;border:none;border-radius:9px;color:white;padding:13px;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}button:hover{background:#283d9b}
+aside{padding:0;overflow:hidden}aside>div{padding:22px}.mock{background:#35203d;color:white}.mock small{color:#dccde3}.msg{display:flex;gap:12px;margin-top:18px;overflow-wrap:anywhere}.avatar{height:42px;width:42px;flex:none;background:#c5edda;color:#1a5545;display:grid;place-items:center;font:bold 22px monospace;border-radius:9px}.tag{font-size:10px;border-radius:4px;padding:2px 5px;background:#ffffff25}
+h2{font-size:16px;margin:0 0 8px}ol{padding-left:20px;margin-bottom:0;color:#556079}li{margin:9px 0}pre{overflow:auto;font-size:12px;max-height:300px}#error{color:#a61c42}#error:empty{display:none}aside details{padding-bottom:0}
+@media(max-width:740px){section{grid-template-columns:1fr}main{margin-top:25px;padding:0 15px}form{padding:20px}}
+</style>
+<header><strong>aux4</strong> / <span>Slack</span></header>
+<main>
+<h1>Create a Slack bot</h1>
+<p>Choose what your bot can do. You’ll select the workspace and approve the app in Slack.</p>
+<section>
+<form id="builder" autocomplete="off">
+<label>Bot name<input id="botName" required maxlength="35" value="Support" placeholder="Support"></label>
+<label>Description <small>Optional</small><input id="description" maxlength="140" placeholder="Helps the team answer support questions"></label>
+<h2>Bot permissions</h2>
+<label class="row"><input type="checkbox" value="chat:write" checked>Send messages</label>
+<label class="row"><input type="checkbox" value="app_mentions:read">Read mentions of this bot</label>
+<label class="row"><input type="checkbox" value="im:history">Read direct messages sent to this bot</label>
+<label class="row"><input type="checkbox" value="users:read">Look up workspace members</label>
+<details id="advanced"><summary>Events and additional permissions</summary>
+<label>Additional scopes<input id="extra" placeholder="files:read, files:write"></label>
+<label>Bot events<input id="events" placeholder="app_mention, message.im"></label>
+<label>Events endpoint<input type="url" id="endpoint" placeholder="https://example.com/slack/events"></label>
+<small>Use a public HTTPS endpoint that answers Slack’s verification challenge. Keep secrets out of the URL.</small>
+</details>
+<p id="error" role="alert"></p>
+<button>Continue to Slack ↗</button>
+</form>
+<aside><div class="mock"><small>Message preview</small><div class="msg"><span class="avatar" id="avatar">S</span><div><strong id="title">Support</strong> <span class="tag">APP</span><br><span id="message">Hi! How can I help?</span></div></div></div>
+<div><h2>Finish in Slack</h2>
+<ol><li>Choose your workspace and review the requested permissions.</li><li>Click <b>Create</b>. You can add an icon under Basic Information.</li><li>In <b>OAuth &amp; Permissions</b>, install the app and save the Bot User OAuth Token in your secret store.</li></ol>
+<details><summary>Create via the API</summary>
+<p>Get an app configuration access token from <a href="https://api.slack.com/apps" target="_blank" rel="noopener noreferrer">Your Apps</a>. Store it as <code>SLACK_CONFIG_TOKEN</code> in the environment running aux4.</p>
+<p>Run this command to create the app. Slack still requires installation before it issues a bot token.</p>
+<pre id="command" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+<small id="descriptionNote"></small></details>
+<details><summary>View app manifest</summary><pre id="json"></pre></details>
+</div></aside>
+</section>
+<small>This form runs locally. Continuing opens Slack with the configuration in the URL. No credentials are requested here.</small>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const boxes = [...document.querySelectorAll('input[type=checkbox]')];
+const csv = id => el(id).value.split(',').map(x=>x.trim()).filter(Boolean);
+if (location.hash.length>1) {
+  try {
+    const source = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+    el('botName').value = source.display_information.name;
+    const scopes = source.oauth_config.scopes.bot;
+    boxes.forEach(b=>b.checked=scopes.includes(b.value));
+    el('extra').value = scopes.filter(x=>!boxes.some(b=>b.value===x)).join(', ');
+    const sub = source.settings?.event_subscriptions;
+    el('events').value = sub?.bot_events?.join(', ') || '';
+    el('endpoint').value = sub?.request_url || '';
+    el('advanced').open = Boolean(sub || el('extra').value);
+  } catch { el('error').textContent = 'Check the imported settings before continuing.'; }
+}
+function update(){
+  const name = el('botName').value.trim(), description = el('description').value.trim();
+  el('title').textContent = name || 'Your bot';
+  el('avatar').textContent = Array.from(name)[0]?.toUpperCase() || '?';
+  el('message').textContent = description || 'Hi! How can I help?';
+  const scopes = new Set([...boxes.filter(b=>b.checked).map(b=>b.value),...csv('extra')]);
+  const events = [...new Set(csv('events'))], url = el('endpoint').value.trim();
+  const manifest = {display_information:{name},features:{bot_user:{display_name:name,always_online:false}},oauth_config:{scopes:{bot:[...scopes]}}};
+  if(description) manifest.display_information.description=description;
+  if(events.length) manifest.settings={event_subscriptions:{request_url:url,bot_events:events}};
+  if(scopes.has('im:history')) manifest.features.app_home={messages_tab_enabled:true,messages_tab_read_only_enabled:false};
+  const quote = value => "'" + value.replaceAll("'", "'\\''") + "'";
+  const args = ['aux4 slack bot create --name',quote(name),'--scopes',quote([...scopes].join(','))];
+  if(events.length) args.push('--events',quote(events.join(',')),'--eventsUrl',quote(url));
+  el('command').textContent=args.join(' ');
+  el('descriptionNote').textContent=description ? 'The description is included only in the browser flow.' : '';
+  el('json').textContent = JSON.stringify(manifest,null,2);
+  return manifest;
+}
+el('builder').oninput=()=>{el('error').textContent='';update()};
+el('builder').onsubmit=e=>{
+  e.preventDefault();
+  const m=update(), scopes=m.oauth_config.scopes.bot, events=csv('events'), url=el('endpoint').value.trim();
+  const fail=s=>{el('error').textContent=s};
+  if(!m.display_information.name || !scopes.length) return fail('Enter a name and choose at least one permission.');
+  if([...scopes,...events].some(x=>!/^[a-z][a-z0-9_.:-]*$/i.test(x)))return fail('Separate valid scopes and events with commas.');
+  if(url||events.length){
+    let u;try{u=new URL(url)}catch{}
+    if(!events.length||u?.protocol!=='https:'||u.username||u.password||u.search||u.hash)return fail('Enter events and a public HTTPS endpoint without credentials, query or fragment.');
+    for(const [event,scope] of Object.entries({app_mention:'app_mentions:read','message.im':'im:history','message.mpim':'mpim:history','message.channels':'channels:history','message.groups':'groups:history'})){
+      if(events.includes(event)&&!scopes.includes(scope))return fail(event+' requires '+scope+'.');
+    }
+  }
+  window.open('https://api.slack.com/apps?new_app=1&manifest_json='+encodeURIComponent(JSON.stringify(m)),'_blank','noopener,noreferrer');
+};
+update();
+</script>
+</html>

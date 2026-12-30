@@ -1,0 +1,8 @@
+config:
+  api:
+    "GET /slack/oauth/callback":
+      command: aux4 slack bot callback
+      public: true
+      rateLimit:
+        max: 30
+        timeWindow: 60000

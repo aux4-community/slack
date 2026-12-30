@@ -1,0 +1,8 @@
+.DS_Store
+.oauth/
+package/*.zip
+node_modules/
+
+/package/aux4-slack
+/package/dist/
+/slack
