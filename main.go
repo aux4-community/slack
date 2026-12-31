@@ -4,6 +4,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -88,11 +89,14 @@ type client struct {
 
 func (c *client) path(name string) string { return filepath.Join(c.work, name) }
 func command(name string, args ...string) *exec.Cmd {
-	cmd := exec.Command(name, args...)
+	return commandContext(context.Background(), name, args...)
+}
+func commandContext(ctx context.Context, name string, args ...string) *exec.Cmd {
+	cmd := exec.CommandContext(ctx, name, args...)
 	for _, entry := range os.Environ() {
 		key, _, _ := strings.Cut(entry, "=")
 		switch key {
-		case "SLACK_CONFIG_TOKEN", "SLACK_USER_TOKEN", "SLACK_BOT_TOKEN", "SLACK_CLIENT_SECRET":
+		case "SLACK_SIGNING_SECRET", "SLACK_CONFIG_TOKEN", "SLACK_USER_TOKEN", "SLACK_BOT_TOKEN", "SLACK_CLIENT_SECRET":
 			continue
 		}
 		cmd.Env = append(cmd.Env, entry)
@@ -187,6 +191,8 @@ func (c *client) load(file, as string) (object, error) {
 }
 func (c *client) run(action string, a []string) (any, error) {
 	switch action {
+	case "event":
+		return c.event()
 	case "check":
 		b, e := io.ReadAll(os.Stdin)
 		if e != nil {

@@ -64,6 +64,12 @@ jobs:
           packages: aux4/mock aux4/curl aux4/oauth
           build_command: aux4 builder linux
 
+      - name: Verify the installed OAuth commands before publishing
+        run: |
+          aux4 oauth begin --help | grep -F -- '--credentialsFile'
+          aux4 oauth complete --help | grep -F -- '--sessionFile'
+          aux4 oauth session callback --help | grep -F -- '--namespace'
+
   publish:
     needs: [test-linux]
     runs-on: ubuntu-latest

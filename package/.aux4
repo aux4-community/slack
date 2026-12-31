@@ -1,7 +1,7 @@
 {
   "scope": "community",
   "name": "slack",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Slack Web API client — send/read messages, DMs, channels, files, as a user or a bot",
   "license": "MIT",
   "tags": [
@@ -441,6 +441,15 @@
                 "default": ""
               }
             ]
+          }
+        },
+        {
+          "name": "event",
+          "execute": [
+            "stdin:${packageDir}/aux4-slack event envelope"
+          ],
+          "help": {
+            "text": "Forward a signed, allowlisted Slack DM to an aux4 Cloud agent"
           }
         },
         {
