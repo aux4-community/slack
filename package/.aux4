@@ -4,6 +4,14 @@
   "version": "1.0.3",
   "description": "Slack Web API client — send/read messages, DMs, channels, files, as a user or a bot",
   "license": "MIT",
+  "system": [
+    [
+      "test:curl --version",
+      "apt:curl",
+      "brew:curl",
+      "linux:curl"
+    ]
+  ],
   "tags": [
     "slack",
     "chat",

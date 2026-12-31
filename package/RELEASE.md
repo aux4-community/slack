@@ -1,3 +1,7 @@
+# community/slack 1.0.4
+
+Declare the curl executable required by the dev Cloud command runtime. Install aux4/system-installer-apt before this package on Debian Cloud images without curl.
+
 # community/slack 1.0.3
 
 Route signed direct messages from one permitted Slack conversation to a Cloud agent.
